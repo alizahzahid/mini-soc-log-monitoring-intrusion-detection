@@ -90,9 +90,4 @@ mini_soc_project/
 - Add authentication and CSRF protection before exposing beyond localhost.
 - Add timezone-aware timestamps and structured audit logging.
 
-## CV wording — use only after you have personally tested and validated it
 
-**Mini SOC — Log Monitoring & Intrusion Detection System | Personal Project**  
-Developed a Python/Flask dashboard that parses Linux-style authentication logs and synthetic network telemetry, flags brute-force, port-scan, off-hours, and suspicious-access patterns, and visualizes security events. Implemented rule-based detection and log upload workflows for a local learning lab.
-
-Do not claim “500+ log entries”, “89% detection rate”, or “blocked attacks” unless you run a documented test with a labelled dataset and measure those results yourself.
