@@ -1,0 +1,722 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINI SOC | Security Operations Console</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .page-view {
+            display: none;
+            animation: pageFade .3s ease;
+        }
+
+        .page-view.active {
+            display: block;
+        }
+
+        @keyframes pageFade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .rule-card, .setting-card {
+            background: rgba(255,255,255,.025);
+            border: 1px solid rgba(120,160,205,.12);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 12px;
+        }
+
+        .rule-card h4, .setting-card h4 {
+            margin: 0 0 8px;
+            font-size: 13px;
+        }
+
+        .rule-card p, .setting-card p {
+            color: #8fa2b9;
+            font-size: 11px;
+            line-height: 1.8;
+            margin: 5px 0;
+        }
+
+        .rule-status {
+            display: inline-block;
+            font: 9px 'DM Mono';
+            padding: 5px 8px;
+            border-radius: 5px;
+            background: rgba(64,216,244,.1);
+            color: var(--cyan);
+            margin-top: 8px;
+        }
+
+        .settings-value {
+            color: var(--cyan);
+            font: 11px 'DM Mono';
+        }
+
+        .page-description {
+            color: #8399b3;
+            font-size: 11px;
+            margin-top: 7px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<div class="ambient ambient-a"></div>
+<div class="ambient ambient-b"></div>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar glass">
+
+        <div class="brand">
+            <div class="brand-mark">◈</div>
+            <div>
+                <b>MINI<span>SOC</span></b>
+                <small>SECURITY OPERATIONS</small>
+            </div>
+        </div>
+
+        <div class="side-label">WORKSPACE</div>
+
+        <a href="#overview" class="nav active" data-section="overview">
+            <span>▦</span> Overview <i></i>
+        </a>
+
+        <a href="#events" class="nav" data-section="events">
+            <span>⌁</span> Event monitor
+        </a>
+
+        <a href="#rules" class="nav" data-section="rules">
+            <span>⚑</span> Detection rules
+        </a>
+
+        <a href="#investigation" class="nav" data-section="investigation">
+            <span>◷</span> Investigation
+        </a>
+
+        <div class="side-label tools-label">SYSTEM</div>
+
+        <a href="#settings" class="nav" data-section="settings">
+            <span>⚙</span> Settings
+        </a>
+
+        <div class="sidebar-bottom">
+            <div class="live-dot"></div>
+            <div>
+                <b>LOCAL LAB MODE</b>
+                <small>Data stays on this machine</small>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main" id="mainContent">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div>
+                <div class="eyebrow" id="pageEyebrow">SECURITY / MONITORING</div>
+                <h1 id="pageTitle">Operations <span>Overview</span></h1>
+                <p class="page-description" id="pageDescription">
+                    Monitor security activity and analyze suspicious behavior.
+                </p>
+            </div>
+
+            <div class="top-actions">
+                <div class="system-pill">
+                    <span class="live-dot"></span>
+                    SYSTEM ONLINE
+                </div>
+
+                <button class="icon-btn" id="helpBtn" title="About this project">?</button>
+
+                <div class="avatar">AS</div>
+            </div>
+
+        </header>
+
+
+        <!-- ================================= -->
+        <!-- 1. OVERVIEW VIEW -->
+        <!-- ================================= -->
+
+        <div class="page-view active" id="overviewView">
+
+            <section class="hero glass" id="overviewHero">
+
+                <div class="hero-copy">
+
+                    <div class="eyebrow cyan">
+                        THREAT VISIBILITY · LOCAL ENVIRONMENT
+                    </div>
+
+                    <h2>
+                        See the signals.<br>
+                        <em>Find the threats.</em>
+                    </h2>
+
+                    <p>
+                        Analyze security logs, surface suspicious behavior,
+                        and review detection alerts from one focused workspace.
+                    </p>
+
+                    <div class="hero-actions">
+
+                        <button class="btn primary" id="sampleBtn">
+                            ↻ &nbsp; Load sample dataset
+                        </button>
+
+                        <label class="btn secondary" for="logFile">
+                            ↑ &nbsp; Upload log file
+                        </label>
+
+                        <input
+                            id="logFile"
+                            type="file"
+                            accept=".log,.txt,.jsonl"
+                            hidden
+                        >
+
+                    </div>
+
+                    <div class="hero-foot">
+                        <span class="tiny-pulse"></span>
+                        READY FOR LOG INGESTION
+                        <b>•</b>
+                        FLASK ENGINE
+                    </div>
+
+                </div>
+
+                <div class="hero-visual">
+
+                    <div class="orbit orbit-one"></div>
+                    <div class="orbit orbit-two"></div>
+
+                    <div class="core-shield">
+                        <span>⌑</span>
+                        <small>DEFEND</small>
+                    </div>
+
+                    <div class="orbit-tag tag-one">
+                        LOG STREAM <b>LIVE</b>
+                    </div>
+
+                    <div class="orbit-tag tag-two">
+                        RULE ENGINE <b>ACTIVE</b>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <div class="section-head" id="overviewHeading">
+
+                <div>
+                    <div class="eyebrow">LIVE TELEMETRY</div>
+                    <h3>Environment snapshot</h3>
+                </div>
+
+                <div class="updated" id="updatedAt">
+                    WAITING FOR DATA
+                </div>
+
+            </div>
+
+
+            <!-- METRICS -->
+
+            <section class="metric-grid" id="overviewMetrics">
+
+                <article class="metric glass">
+                    <div class="metric-top">
+                        <span>EVENTS ANALYZED</span>
+                        <span class="metric-icon">▤</span>
+                    </div>
+                    <strong id="totalEvents">—</strong>
+                    <small>Parsed log records</small>
+                    <div class="metric-line"><i style="width:72%"></i></div>
+                </article>
+
+                <article class="metric glass">
+                    <div class="metric-top">
+                        <span>FAILED LOGINS</span>
+                        <span class="metric-icon amber">⌁</span>
+                    </div>
+                    <strong id="failedLogins">—</strong>
+                    <small>Authentication failures</small>
+                    <div class="metric-line amber-line"><i style="width:48%"></i></div>
+                </article>
+
+                <article class="metric glass">
+                    <div class="metric-top">
+                        <span>PORT OBSERVATIONS</span>
+                        <span class="metric-icon violet">⌘</span>
+                    </div>
+                    <strong id="portEvents">—</strong>
+                    <small>Network telemetry events</small>
+                    <div class="metric-line violet-line"><i style="width:61%"></i></div>
+                </article>
+
+                <article class="metric glass">
+                    <div class="metric-top">
+                        <span>DETECTION ALERTS</span>
+                        <span class="metric-icon red">⚑</span>
+                    </div>
+                    <strong id="alertCount">—</strong>
+                    <small>Rule matches requiring review</small>
+                    <div class="metric-line red-line"><i style="width:36%"></i></div>
+                </article>
+
+            </section>
+
+
+            <!-- EVENT CHART -->
+
+            <section class="content-grid" id="overviewCharts">
+
+                <article class="panel glass chart-panel">
+
+                    <div class="panel-head">
+                        <div>
+                            <div class="eyebrow">ACTIVITY PROFILE</div>
+                            <h3>Event timeline</h3>
+                        </div>
+                        <span class="tag">RECENT LOGS</span>
+                    </div>
+
+                    <div class="chart-wrap">
+                        <canvas id="timelineChart"></canvas>
+                        <div class="chart-empty" id="chartEmpty">
+                            Load a dataset to view event activity
+                        </div>
+                    </div>
+
+                    <div class="chart-legend">
+                        <span><i class="legend-dot"></i> Events per minute bucket</span>
+                        <span class="mono" id="timelineTotal">0 EVENTS</span>
+                    </div>
+
+                </article>
+
+            </section>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- 2. EVENT MONITOR VIEW -->
+        <!-- ================================= -->
+
+        <div class="page-view" id="eventsView">
+
+            <div class="section-head">
+                <div>
+                    <div class="eyebrow">RAW TELEMETRY</div>
+                    <h3>Event monitoring center</h3>
+                </div>
+
+                <span class="tag" id="eventTag">0 RECORDS</span>
+            </div>
+
+            <p class="page-description">
+                Review uploaded security logs, authentication activity,
+                network events, and suspicious access records.
+            </p>
+
+            <section class="panel glass events-panel" id="eventMonitorView">
+
+                <div class="panel-head">
+                    <div>
+                        <div class="eyebrow">LOG ANALYSIS</div>
+                        <h3>Recent events</h3>
+                    </div>
+                    <span class="tag">EVENT STREAM</span>
+                </div>
+
+                <div class="table-scroll">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>TIME</th>
+                                <th>EVENT TYPE</th>
+                                <th>SOURCE</th>
+                                <th>PORT</th>
+                                <th>MESSAGE</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="eventsBody">
+                            <tr>
+                                <td colspan="5" class="table-empty">
+                                    No events loaded yet.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- 3. DETECTION RULES VIEW -->
+        <!-- ================================= -->
+
+        <div class="page-view" id="rulesView">
+
+            <div class="section-head">
+                <div>
+                    <div class="eyebrow">THREAT DETECTION ENGINE</div>
+                    <h3>Detection rules</h3>
+                </div>
+
+                <span class="tag">RULE-BASED ENGINE</span>
+            </div>
+
+            <p class="page-description">
+                These rules analyze uploaded log records and identify
+                potentially suspicious activities.
+            </p>
+
+
+            <section class="panel glass">
+
+                <div class="panel-head">
+                    <div>
+                        <div class="eyebrow">ACTIVE RULES</div>
+                        <h3>Detection configuration</h3>
+                    </div>
+                </div>
+
+
+                <div class="rule-card">
+
+                    <h4>01. SSH Brute-Force Detection</h4>
+
+                    <p>
+                        Identifies repeated failed SSH login attempts
+                        originating from the same IP address.
+                    </p>
+
+                    <p><b>Condition:</b> More than 5 failed login attempts
+                        within a rolling 1-minute window.</p>
+
+                    <span class="rule-status">ACTIVE · CRITICAL</span>
+
+                </div>
+
+
+                <div class="rule-card">
+
+                    <h4>02. Port Scan Detection</h4>
+
+                    <p>
+                        Identifies a source IP accessing a large number
+                        of different destination ports.
+                    </p>
+
+                    <p><b>Condition:</b> More than 20 distinct destination
+                        ports observed for one source.</p>
+
+                    <span class="rule-status">ACTIVE · HIGH</span>
+
+                </div>
+
+
+                <div class="rule-card">
+
+                    <h4>03. Off-Hours Login Detection</h4>
+
+                    <p>
+                        Identifies failed login activity during unusual
+                        nighttime hours.
+                    </p>
+
+                    <p><b>Condition:</b> Failed login events between
+                        22:00 and 05:59.</p>
+
+                    <span class="rule-status">ACTIVE · MEDIUM</span>
+
+                </div>
+
+
+                <div class="rule-card">
+
+                    <h4>04. Suspicious File Access Detection</h4>
+
+                    <p>
+                        Searches log messages for suspicious access
+                        patterns and sensitive file references.
+                    </p>
+
+                    <p><b>Examples:</b> Permission denied,
+                        /etc/shadow, suspicious access patterns.</p>
+
+                    <span class="rule-status">ACTIVE · MEDIUM</span>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- 4. INVESTIGATION VIEW -->
+        <!-- ================================= -->
+
+        <div class="page-view" id="investigationViewPage">
+
+            <div class="section-head">
+                <div>
+                    <div class="eyebrow">SECURITY INCIDENT RESPONSE</div>
+                    <h3>Investigation center</h3>
+                </div>
+
+                <span class="tag" id="alertTag">NO DATA</span>
+            </div>
+
+            <p class="page-description">
+                Examine generated alerts, review their severity,
+                and investigate suspicious activity found in the logs.
+            </p>
+
+
+            <section class="content-grid">
+
+                <article class="panel glass severity-panel">
+
+                    <div class="panel-head">
+                        <div>
+                            <div class="eyebrow">TRIAGE QUEUE</div>
+                            <h3>Alert severity</h3>
+                        </div>
+
+                        <span class="tag">RULE-BASED</span>
+                    </div>
+
+                    <div class="severity-ring" id="severityRing">
+
+                        <div>
+                            <strong id="severityTotal">0</strong>
+                            <small>ALERTS</small>
+                        </div>
+
+                    </div>
+
+                    <div class="severity-legend">
+
+                        <div>
+                            <i class="sev critical"></i>
+                            Critical
+                            <b id="criticalCount">0</b>
+                        </div>
+
+                        <div>
+                            <i class="sev high"></i>
+                            High
+                            <b id="highCount">0</b>
+                        </div>
+
+                        <div>
+                            <i class="sev medium"></i>
+                            Medium
+                            <b id="mediumCount">0</b>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <section class="panel glass alerts-panel">
+
+                <div class="panel-head">
+                    <div>
+                        <div class="eyebrow">INVESTIGATION RESULTS</div>
+                        <h3>Detection alerts</h3>
+                    </div>
+                </div>
+
+                <div id="alertsList" class="alerts-list empty-state">
+
+                    <div class="empty-icon">⌁</div>
+
+                    <b>No alerts to display</b>
+
+                    <span>
+                        Load the sample dataset or upload a log file
+                        to begin.
+                    </span>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- 5. SETTINGS VIEW -->
+        <!-- ================================= -->
+
+        <div class="page-view" id="settingsView">
+
+            <div class="section-head">
+
+                <div>
+                    <div class="eyebrow">SYSTEM CONFIGURATION</div>
+                    <h3>Settings</h3>
+                </div>
+
+                <span class="tag">LOCAL LAB</span>
+
+            </div>
+
+            <p class="page-description">
+                View the configuration and technical information
+                about your Mini SOC environment.
+            </p>
+
+
+            <section class="panel glass">
+
+                <div class="panel-head">
+                    <div>
+                        <div class="eyebrow">SYSTEM INFORMATION</div>
+                        <h3>Environment details</h3>
+                    </div>
+                </div>
+
+
+                <div class="setting-card">
+                    <h4>Application name</h4>
+                    <p class="settings-value">Mini SOC – Security Operations Console</p>
+                </div>
+
+
+                <div class="setting-card">
+                    <h4>Application framework</h4>
+                    <p class="settings-value">Python / Flask</p>
+                </div>
+
+
+                <div class="setting-card">
+                    <h4>Detection engine</h4>
+                    <p class="settings-value">Rule-Based Log Analysis</p>
+                </div>
+
+
+                <div class="setting-card">
+                    <h4>Operating mode</h4>
+                    <p class="settings-value">Local Educational Lab</p>
+                </div>
+
+
+                <div class="setting-card">
+                    <h4>Supported log formats</h4>
+                    <p class="settings-value">.log / .txt / .jsonl</p>
+                </div>
+
+
+                <div class="setting-card">
+                    <h4>Data processing</h4>
+                    <p>
+                        Uploaded log files are processed by the local
+                        Flask application. This prototype does not
+                        automatically block attackers or scan networks.
+                    </p>
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <footer>
+            <span>MINISOC <b>•</b> EDUCATIONAL DEFENSIVE LAB</span>
+            <span>PYTHON / FLASK / RULE-BASED ANALYSIS</span>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- TOAST -->
+
+<div class="toast" id="toast">
+
+    <span class="toast-mark">✓</span>
+    <span id="toastText">Dataset loaded</span>
+
+</div>
+
+
+<!-- ABOUT MODAL -->
+
+<div class="modal-backdrop" id="modal">
+
+    <div class="modal glass">
+
+        <button class="modal-close" id="closeModal">×</button>
+
+        <div class="eyebrow cyan">ABOUT THIS PROJECT</div>
+
+        <h2>Mini SOC Console</h2>
+
+        <p>
+            A local learning prototype for defensive log analysis.
+            It detects simple patterns in uploaded logs and synthetic
+            sample telemetry.
+        </p>
+
+        <ul>
+            <li>Brute force: more than 5 failed logins in a rolling minute.</li>
+            <li>Port scan: more than 20 distinct ports observed for one source.</li>
+            <li>Off-hours: failed login events from 22:00 to 05:59.</li>
+            <li>Suspicious access: basic keyword-based log matching.</li>
+        </ul>
+
+        <p class="modal-note">
+            This prototype does not block traffic, execute scans,
+            or replace a production SIEM. Detection results are
+            heuristic and should be validated.
+        </p>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>
